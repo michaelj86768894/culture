@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cousins Subs Fantasy League Hub</title>
+    <style>
+        /* Base Styles */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f4f5f7;
+            color: #2a2a2a;
+            margin: 0;
+            padding: 16px;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Brand Header */
+        .brand-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border-left: 10px solid #8b0000;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.06);
+            border-top: 1px solid #e1e4e8;
+            border-right: 1px solid #e1e4e8;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .header-logo {
+            height: 40px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .header-title {
+            margin: 0;
+            font-size: 22px;
+            color: #2a2a2a;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .week-badge {
+            font-size: 13px;
+            color: #ffffff;
+            font-weight: 700;
+            background-color: #8b0000;
+            padding: 6px 14px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Typography & Layout Shared */
+        .section-container {
+            margin-bottom: 28px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            text-transform: uppercase;
+            color: #8b0000;
+            margin: 0 0 12px 0;
+            letter-spacing: 1px;
+            font-weight: 800;
+        }
+
+        /* =========================================
+           PLAYOFF BRACKET STYLES
+           ========================================= */
+        .bracket-wrapper {
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+
+        .bracket-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 28px;
+            min-width: 820px;
+            align-items: stretch;
+        }
+
+        .bracket-round {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .round-header {
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #ffffff;
+            background-color: #2a2a2a;
+            padding: 6px 10px;
+            border-radius: 4px;
+            margin-bottom: 16px;
+            border-bottom: 3px solid #8b0000;
+        }
+
+        .round-matchups {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            flex: 1;
+            gap: 16px;
+        }
+
+        .bracket-card {
+            background-color: #ffffff;
+            border-radius: 6px;
+            border: 1px solid #e1e4e8;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bracket-card.championship {
+            border: 2px solid #8b0000;
+            box-shadow: 0 4px 10px rgba(139, 0, 0, 0.12);
+        }
+
+        .bracket-card.bye-card {
+            border: 1px dashed #8b0000;
+            background-color: #fffafa;
+        }
+
+        .bracket-team {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 12px;
+            color: #666666;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .bracket-team:last-child {
+            border-bottom: none;
+        }
+
+        .bracket-team.winner {
+            background-color: #f2fbf2;
+            font-weight: 700;
+            color: #2e7d32;
+        }
+
+        .bracket-team.winner .team-name {
+            color: #1b5e20;
+        }
+
+        .bracket-team.tbd {
+            color: #999999;
+            font-style: italic;
+        }
+
+        .team-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+        }
+
+        .team-logo {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .team-seed {
+            font-size: 10px;
+            font-weight: 800;
+            background-color: #8b0000;
+            color: #ffffff;
+            padding: 2px 5px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .team-name {
+            font-size: 13px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .team-score {
+            font-size: 14px;
+            font-weight: 700;
+            margin-left: 8px;
+            flex-shrink: 0;
+        }
+
+        .bye-tag {
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #8b0000;
+            background-color: #ffe5e5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-left: 8px;
+        }
+
+        /* Standings Section */
+        .standings-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .division-card {
+            background-color: #ffffff;
+            border-radius: 6px;
+            border: 1px solid #e1e4e8;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .division-header {
+            background-color: #2a2a2a;
+            color: #ffffff;
+            padding: 8px 12px;
+            font-weight: bold;
+            font-size: 13px;
+            text-transform: uppercase;
+            border-bottom: 3px solid #8b0000;
+        }
+
+        .standings-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .standings-table th {
+            padding: 6px 8px;
+            background-color: #f9fafb;
+            color: #666666;
+            text-align: left;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .standings-table th.col-w, 
+        .standings-table th.col-l {
+            padding: 6px 4px;
+            text-align: center;
+            width: 25px;
+        }
+
+        .standings-table td {
+            padding: 6px 8px;
+        }
+
+        .standings-table tr {
+            color: #666666;
+            border-bottom: 1px solid #e1e4e8;
+        }
+
+        .standings-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .standings-table tr.playoff {
+            background-color: #fff0f0;
+        }
+
+        .standings-table tr.playoff .team-cell {
+            font-weight: 600;
+            color: #2a2a2a;
+        }
+
+        .seed-badge {
+            font-size: 9px;
+            background-color: #8b0000;
+            color: #fff;
+            padding: 1px 4px;
+            border-radius: 2px;
+            margin-left: 2px;
+        }
+
+        .cell-center {
+            padding: 6px 4px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <header class="brand-header">
+            <div class="header-left">
+                <img src="CS_Reverse_Red.png" alt="Cousins Subs Logo" class="header-logo">
+                <h1 class="header-title">Cousins Subs Fantasy League Hub</h1>
+            </div>
+            <span class="week-badge">Playoffs</span>
+        </header>
+
+        <!-- ======================================================================================= PLAYOFF BRACKET -->
+        <!--
+            HOW TO UPDATE EACH ROUND:
+            1. Add " winner" to the class of the winning team row:  <div class="bracket-team winner">
+            2. Replace "--" with the final score inside <span class="team-score">
+            3. Copy/paste the winning team's .team-info block into the next round's TBD slot
+        -->
+        <section class="section-container">
+            <h2 class="section-title">Playoff Bracket</h2>
+
+            <div class="bracket-wrapper">
+                <div class="bracket-grid">
+
+                    <!-- ==================== ROUND 1: WILD CARD ==================== -->
+                    <div class="bracket-round">
+                        <div class="round-header">Round 1</div>
+                        <div class="round-matchups">
+
+                            <!-- #1 SEED BYE -->
+                            <div class="bracket-card bye-card">
+                                <div class="bracket-team">
+                                    <div class="team-info">
+                                        <span class="team-seed">#1</span>
+                                        <img src="https://g.espncdn.com/lm-static/logo-packs/ffl/CreepShow-ToddDetwiler/CreepShow-01.svg" alt="Logo" class="team-logo">
+                                        <span class="team-name">Levetzow - Levetzow</span>
+                                    </div>
+                                    <span class="bye-tag">BYE</span>
+                                </div>
+                            </div>
+
+                            <!-- GAME 1: #5 vs #4 -->
+                            <div class="bracket-card">
+                                <div class="bracket-team"> <!-- add " winner" when final -->
+                                    <div class="team-info">
+                                        <span class="team-seed">#5</span>
+                                        <img src="darthvader.png" alt="Logo" class="team-logo">
+                                        <span class="team-name">Westhoff - Legion of Doom</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                                <div class="bracket-team"> <!-- add " winner" when final -->
+                                    <div class="team-info">
+                                        <span class="team-seed">#4</span>
+                                        <img src="maizeandcheese.png" alt="Logo" class="team-logo">
+                                        <span class="team-name">Grube - Maize and Cheese</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                            </div>
+
+                            <!-- GAME 2: #6 vs #3 -->
+                            <div class="bracket-card">
+                                <div class="bracket-team"> <!-- add " winner" when final -->
+                                    <div class="team-info">
+                                        <span class="team-seed">#6</span>
+                                        <img src="https://g.espncdn.com/lm-static/logo-packs/ffl/ShieldsOfGlory-LDopa/ShieldsOfGlory-06.svg" alt="Logo" class="team-logo">
+                                        <span class="team-name">Prusha - Chop Blockers</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                                <div class="bracket-team"> <!-- add " winner" when final -->
+                                    <div class="team-info">
+                                        <span class="team-seed">#3</span>
+                                        <img src="https://upload.wikimedia.org/wikipedia/en/b/b1/Wisconsin_State_Fair_Logo.png?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original" alt="Logo" class="team-logo">
+                                        <span class="team-name">Cholka - Stallis Proud</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                            </div>
+
+                            <!-- GAME 3: #7 vs #2 -->
+                            <div class="bracket-card">
+                                <div class="bracket-team"> <!-- add " winner" when final -->
+                                    <div class="team-info">
+                                        <span class="team-seed">#7</span>
+                                        <img src="https://www.clipartmax.com/png/middle/232-2320842_image-espn-fantasy-sports-logo.png" alt="Logo" class="team-logo">
+                                        <span class="team-name">Laabs - T's Wildcards</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                                <div class="bracket-team"> <!-- add " winner" when final -->
+                                    <div class="team-info">
+                                        <span class="team-seed">#2</span>
+                                        <img src="https://g.espncdn.com/lm-static/logo-packs/ffl/8bitHeros-JoeyEllis/8bit_football-04.svg" alt="Logo" class="team-logo">
+                                        <span class="team-name">Gogin - All You Need is LOVE</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- ==================== ROUND 2: SEMIFINALS ==================== -->
+                    <div class="bracket-round">
+                        <div class="round-header">Round 2</div>
+                        <div class="round-matchups">
+
+                            <!-- SEMI 1: #1 vs Winner of #4/#5 -->
+                            <div class="bracket-card">
+                                <div class="bracket-team"> <!-- add " winner" when final -->
+                                    <div class="team-info">
+                                        <span class="team-seed">#1</span>
+                                        <img src="https://g.espncdn.com/lm-static/logo-packs/ffl/CreepShow-ToddDetwiler/CreepShow-01.svg" alt="Logo" class="team-logo">
+                                        <span class="team-name">Levetzow</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                                <div class="bracket-team tbd"> <!-- remove " tbd" and add team info when decided -->
+                                    <div class="team-info">
+                                        <span class="team-name">Winner #4 / #5</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                            </div>
+
+                            <!-- SEMI 2: Winner #2/#7 vs Winner #3/#6 -->
+                            <div class="bracket-card">
+                                <div class="bracket-team tbd"> <!-- remove " tbd" and add team info when decided -->
+                                    <div class="team-info">
+                                        <span class="team-name">Winner #3 / #6</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                                <div class="bracket-team tbd"> <!-- remove " tbd" and add team info when decided -->
+                                    <div class="team-info">
+                                        <span class="team-name">Winner #2 / #7</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- ==================== ROUND 3: CHAMPIONSHIP ==================== -->
+                    <div class="bracket-round">
+                        <div class="round-header">Championship</div>
+                        <div class="round-matchups">
+
+                            <div class="bracket-card championship">
+                                <div class="bracket-team tbd"> <!-- remove " tbd" and add team info when decided -->
+                                    <div class="team-info">
+                                        <span class="team-name">Round 2 Winner</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                                <div class="bracket-team tbd"> <!-- remove " tbd" and add team info when decided -->
+                                    <div class="team-info">
+                                        <span class="team-name">Round 2 Winner</span>
+                                    </div>
+                                    <span class="team-score">--</span>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================================================= STANDINGS -->
+        <section>
+            <h2 class="section-title">Division Standings</h2>
+            
+            <div class="standings-grid">
+                
+                <div class="division-card">
+                    <div class="division-header">Grilled to Order</div>
+                    <table class="standings-table">
+                        <thead>
+                            <tr>
+                                <th>Team</th>
+                                <th class="col-w">W</th>
+                                <th class="col-l">L</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="playoff">
+                                <td class="team-cell">Cholka - Stallis Proud <span class="seed-badge">#3</span></td>
+                                <td class="cell-center">17</td>
+                                <td class="cell-center">11</td>
+                            </tr>
+                            <tr class="playoff">
+                                <td class="team-cell">Grube - Maize and Cheese <span class="seed-badge">#4</span></td>
+                                <td class="cell-center">17</td>
+                                <td class="cell-center">11</td>
+                            </tr>
+                            <tr>
+                                <td class="team-cell">Tracy - Snap, Sack, Slayyy</td>
+                                <td class="cell-center">10</td>
+                                <td class="cell-center">18</td>
+                            </tr>
+                            <tr>
+                                <td class="team-cell">Klopp - Motor City Coney Rats</td>
+                                <td class="cell-center">8</td>
+                                <td class="cell-center">20</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="division-card">
+                    <div class="division-header">Deli Fresh</div>
+                    <table class="standings-table">
+                        <thead>
+                            <tr>
+                                <th>Team</th>
+                                <th class="col-w">W</th>
+                                <th class="col-l">L</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr class="playoff">
+                                <td class="team-cell">Gogin - All You Need is LOVE <span class="seed-badge">#2</span></td>
+                                <td class="cell-center">17</td>
+                                <td class="cell-center">11</td>
+                            </tr>
+                            <tr class="playoff">
+                                <td class="team-cell">Laabs - T's Wildcards <span class="seed-badge">#7</span></td>
+                                <td class="cell-center">15</td>
+                                <td class="cell-center">13</td>
+                            </tr>
+                            <tr>
+                                <td class="team-cell">Ferguson - Team Ferguson</td>
+                                <td class="cell-center">12</td>
+                                <td class="cell-center">16</td>
+                            </tr>
+                            <tr>
+                                <td class="team-cell">Bautch - Jerry's Kids - e</td>
+                                <td class="cell-center">5</td>
+                                <td class="cell-center">23</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="division-card">
+                    <div class="division-header">Classics</div>
+                    <table class="standings-table">
+                        <thead>
+                            <tr>
+                                <th>Team</th>
+                                <th class="col-w">W</th>
+                                <th class="col-l">L</th>
+                            </tr>
+                        </thead>
+                        <tbody>				
+                            <tr class="playoff">
+                                <td class="team-cell">Levetzow - Levetzow <span class="seed-badge">#1</span></td>
+                                <td class="cell-center">22</td>
+                                <td class="cell-center">6</td>
+                            </tr>
+                            <tr class="playoff">
+                                <td class="team-cell">Westhoff - Legion of Doom <span class="seed-badge">#5</span></td>
+                                <td class="cell-center">16</td>
+                                <td class="cell-center">12</td>
+                            </tr>
+                            <tr class="playoff">
+                                <td class="team-cell">Prusha - Chop Blockers <span class="seed-badge">#6</span></td>
+                                <td class="cell-center">16</td>
+                                <td class="cell-center">12</td>
+                            </tr>
+                            <tr>
+                                <td class="team-cell">Somoles - Should I Stay or Shedeur Go</td>
+                                <td class="cell-center">13</td>
+                                <td class="cell-center">15</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+</body>
+</html>
